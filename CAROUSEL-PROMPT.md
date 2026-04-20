@@ -76,7 +76,35 @@ x, y = center point of the metric
 
 ## Available Icons
 
-kubernetes, docker, helm, aws-lambda, aws-s3, aws-ec2, aws-ecs, aws-cloudfront, aws-api-gateway, aws-dynamodb, aws-rds, aws-sqs, aws-sns, aws-iam, aws-vpc, github-actions, argocd, terraform, prometheus, grafana, redis, postgresql, mongodb, kafka, nginx, neural-network, llm, agent, cloud, server, database, container, lock, check, arrow-right, arrow-down, user, globe, gear, lightning
+**Container & Orchestration:** kubernetes, docker, helm, podman, istio, envoy, linkerd, k3s, openshift
+
+**AWS Services:** aws-lambda, aws-s3, aws-ec2, aws-ecs, aws-cloudfront, aws-api-gateway, aws-dynamodb, aws-rds, aws-sqs, aws-sns, aws-iam, aws-vpc, aws-eks, aws-fargate, aws-step-functions, aws-eventbridge, aws-kinesis, aws-bedrock, aws-sagemaker, aws-codepipeline, aws-ecr, aws-elb, aws-route53, aws-secrets-manager, aws-kms, aws-cognito, aws-athena, aws-glue, aws-redshift, aws-elasticache, aws-cloudwatch, aws-cloudformation
+
+**Azure:** azure, azure-devops, azure-functions, azure-aks, azure-cosmos-db, azure-blob, azure-ad, azure-pipelines
+
+**GCP:** gcp, gcp-cloud-run, gcp-bigquery, gcp-gke, gcp-cloud-functions, gcp-pubsub, gcp-cloud-storage, gcp-vertex-ai
+
+**Other Cloud & CDN:** cloudflare, digitalocean, vercel, netlify
+
+**CI/CD & DevOps:** github-actions, argocd, terraform, jenkins, gitlab, circleci, bitbucket, ansible, pulumi, packer, vault, consul, sonarqube
+
+**Observability:** prometheus, grafana, datadog, elastic, jaeger, opentelemetry, loki, splunk, pagerduty, new-relic
+
+**Databases:** redis, postgresql, mongodb, mysql, cassandra, neo4j, clickhouse, sqlite, elasticsearch, cockroachdb, influxdb
+
+**Message Queues:** kafka, rabbitmq, nats, pulsar, celery
+
+**Languages:** javascript, typescript, python, golang, rust, java, csharp, ruby, swift, kotlin, php, cpp
+
+**Frameworks & Runtimes:** nodejs, react, vue, angular, nextjs, fastapi, django, spring, dotnet, deno, bun, flask
+
+**AI/ML:** neural-network, llm, agent, openai, anthropic, huggingface, langchain, pytorch, tensorflow, mlflow, jupyter, ollama, vector-db
+
+**Data Engineering:** spark, airflow, dbt, snowflake, databricks, iceberg, flink, presto, trino, delta-lake
+
+**Version Control & Collaboration:** git, github, slack, jira, confluence
+
+**Generic/Utility:** cloud, server, database, container, lock, check, arrow-right, arrow-down, user, globe, gear, lightning, nginx, terminal, code, file, folder, key, shield, warning, error, success, clock, chart, pipeline, workflow, notification, email, search, link, sync, cache, api
 
 ## Visualization Types (vizType)
 
