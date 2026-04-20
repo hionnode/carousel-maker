@@ -1,6 +1,11 @@
 # Carousel Maker
 
-CLI-first LinkedIn carousel generator. Claude Code generates the carousel JSON, the web app renders and exports it.
+CLI-first carousel generator with two modes:
+
+- **LinkedIn mode** — hand-drawn Excalidraw-style slides, rough.js rendering, Caveat font. Prompt: `CAROUSEL-PROMPT.md`.
+- **Instagram mode** — reference-image-themed infographics, ApexCharts data viz. Prompt: `INSTAGRAM-PROMPT.md`.
+
+Claude Code generates the JSON, the web app renders and exports it. The web UI has a top-center toggle to switch modes.
 
 ## Workflow
 
@@ -29,47 +34,76 @@ When asked to generate a carousel:
 7. Re-run `pnpm validate` to confirm fixes
 8. The web app polls `carousels/` every 2 seconds and auto-loads changes
 
+## Generating an Instagram Carousel
+
+When asked to generate an Instagram carousel:
+
+1. Check `instagram/references/{topic-slug}/` for reference images. If empty, **ask the user to drop 1–5 aesthetic references there** before proceeding. Do not silently fall back to the default theme.
+2. Read `INSTAGRAM-PROMPT.md` for the full schema, element types, chart options, and rules.
+3. **Phase 1 — Extract theme**: analyze each reference image with vision. Produce `ThemeTokens` JSON and save to `instagram/themes/{topic-slug}.json`. Typography picks must come from the Google Fonts whitelist in `lib/instagram/design-system.ts` (`INSTAGRAM_GOOGLE_FONTS`).
+4. **Phase 2 — Generate carousel**: produce `InstagramCarouselData` JSON and save to `instagram/carousels/{topic-slug}.json`. 7–10 slides, cover → stat-hero/quote → mixed charts + infographics → takeaway → CTA.
+5. **Never fabricate statistics**. If the user didn't provide data, ask for a source — or label charts with `source: "illustrative — not real data"`.
+6. Critique step: visually review the rendered slides in the web app (or the PNGs once `pnpm validate:instagram` is wired up) for:
+   - Contrast violations (body text ≥ 4.5:1 vs bg)
+   - Text clipping or overflow
+   - Chart labels/legends cut off
+   - Outlier slides that break theme coherence
+   - Data that smells fabricated — flag for user confirmation
+7. Fix issues. The web app polls `instagram/carousels/` every 2 seconds.
+
 ## Tech Stack
 
 - **Framework:** Astro 6 with React islands + @astrojs/node adapter
-- **Rendering:** rough.js for hand-drawn/sketchy diagram aesthetic on HTML canvas
+- **LinkedIn rendering:** rough.js on HTML canvas, Caveat font (hand-drawn aesthetic)
+- **Instagram rendering:** HTML/CSS + ApexCharts (react-apexcharts), theme-driven Google Fonts, lucide-react icons
 - **Styling:** Tailwind CSS v4 via @tailwindcss/vite
 - **Export:** jsPDF for PDF, jszip for PNG zip (via canvas.toDataURL)
-- **Font:** Caveat (Google Fonts, hand-drawn variable font)
 - **Package Manager:** pnpm
 - **No API key needed** — generation happens via Claude Code in-conversation
 
 ## Architecture
 
 ```
-CAROUSEL-PROMPT.md               — Generation prompt (schema, rules, examples)
-carousels/                       — Generated carousel JSON files
-  {topic-slug}.json              — One file per carousel
+CAROUSEL-PROMPT.md               — LinkedIn generation prompt
+INSTAGRAM-PROMPT.md              — Instagram generation prompt (theme + charts)
+carousels/                       — Generated LinkedIn carousel JSON files
+instagram/
+  carousels/{slug}.json          — Generated Instagram carousel JSON
+  themes/{slug}.json             — Theme tokens (palette, type, mood) per carousel
+  themes/_default.json           — Fallback theme when no references provided
+  references/{slug}/*            — Reference images that drive theme extraction
 
 src/
   pages/
-    index.astro                  — Main page (loads CarouselViewer island)
-    api/carousels/index.ts       — GET: list available carousel files
-    api/carousels/[slug].ts      — GET: load specific carousel JSON
-  layouts/Layout.astro           — HTML shell, dark theme
-  styles/global.css              — Tailwind + @font-face for Caveat
+    index.astro                  — Main page (loads RootViewer)
+    api/carousels/...            — LinkedIn list/load routes
+    api/instagram/
+      carousels/index.ts, [slug].ts        — List/load IG carousel JSON
+      themes/[slug].ts                     — Load theme tokens (falls back to _default)
+      references/[slug]/index.ts, [file].ts — List/serve reference images
   components/
-    CarouselViewer.tsx           — Main React island (client:load)
-    SlideCanvas.tsx              — Renders one Slide to canvas via rough.js
-    SlidePreview.tsx             — Carousel navigation, thumbnails, keyboard nav
-    PostPreview.tsx              — LinkedIn post text with copy + char count
+    RootViewer.tsx               — Top-level mode switcher (LinkedIn ↔ Instagram)
+    CarouselViewer.tsx           — LinkedIn viewer (rough.js)
+    SlideCanvas.tsx              — LinkedIn slide renderer (canvas)
+    SlidePreview.tsx              — LinkedIn navigation + thumbnails
+    PostPreview.tsx              — LinkedIn post text + copy
     ExportControls.tsx           — PDF/PNG export buttons
+    instagram/
+      InstagramViewer.tsx        — Instagram section (themed, auto-polls)
+      InstagramSlideCanvas.tsx   — Renders one IG slide via HTML/CSS + charts
+      SlideStrip.tsx             — Thumbnail strip
+      ThemePanel.tsx             — Shows extracted palette/type/mood tokens
+      ReferencePanel.tsx         — Shows source reference images
+      elements/                  — One component per element type (text, chart, shape, etc.)
 lib/
-  types.ts                       — All TypeScript types
-  design-system.ts               — Colors, fonts, spacing, rough.js defaults
-  claude.ts                      — validateAndNormalize utility
-  fonts.ts                       — FontFace loading utility
-  renderer.ts                    — Master renderSlide() dispatcher
-  layout-engine.ts               — Grid, wrap, clamp utilities
-  export.ts                      — canvas → PDF / PNG zip
-  icons.ts                       — 38 hand-drawn icon SVG paths
-  icon-renderer.ts               — Icon scale/transform/render
-  render/primitives.ts           — Element rendering functions
+  types.ts                       — LinkedIn types
+  design-system.ts               — LinkedIn design tokens + rough.js config
+  renderer.ts, render/primitives.ts — LinkedIn rendering pipeline
+  icons.ts, icon-renderer.ts     — LinkedIn hand-drawn icons
+  export.ts                      — Shared canvas → PDF/PNG export
+  instagram/
+    types.ts                     — Instagram types (ThemeTokens, ChartElement, etc.)
+    design-system.ts             — Role-based type sizing + theme-aware chart defaults
 ```
 
 ## Design System
@@ -82,9 +116,13 @@ lib/
 - **Fills:** solid (primary), hachure (secondary), cross-hatch, dots, none
 - **Icons:** 38 DevOps/Cloud/AI icons as simplified SVG paths
 
-## 13 Visualization Types
+## 13 LinkedIn Visualization Types
 
 title, flow, architecture, sequence, comparison, hierarchy, timeline, list, metrics, conceptMap, layers, matrix, cta
+
+## 10 Instagram Visualization Types
+
+cover, stat-hero, quote, chart-feature, chart-split, infographic-grid, feature-list, process, takeaway, cta
 
 ## Commands
 

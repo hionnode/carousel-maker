@@ -39,6 +39,17 @@ yarn-error.log*
 # slide previews
 /previews/
 
+# generated instagram carousels / themes / references / previews
+# keep the _default theme so the app ships with a working fallback
+/instagram/carousels/*.json
+/instagram/themes/*.json
+!/instagram/themes/_default.json
+/instagram/references/
+/instagram/previews/
+
+# local scratch
+/plan.md
+
 # vercel
 .vercel
 
